@@ -1,0 +1,98 @@
+# Secrets and environment (never commit real values)
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.p12
+*.mobileprovision
+*.p8
+*token.json*
+*credentials.json*
+memory/test_credentials.md
+secrets/
+*.keystore
+google-services.json
+GoogleService-Info.plist
+
+# Dependencies
+node_modules/
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Testing and coverage
+/coverage
+test_reports/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Production builds and caches
+/build
+frontend/build/
+dist/
+dist
+.cache/
+*.tsbuildinfo
+
+# Capacitor / native (generated build products only; commit the ios/ project)
+ios/App/Build/
+ios/App/Pods/
+ios/DerivedData/
+ios/App/App/public/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/app/release/
+*.ipa
+*.dSYM.zip
+*.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+xcuserdata/
+
+# IDE and editors
+.idea/
+.vscode/
+.DS_Store
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+dump.rdb
+
+# Python
+__pycache__/
+*pyc*
+venv/
+.venv/
+
+# Emergent leftovers (do not re-add)
+.emergent/
+**/.emergent/recordings/
+
+# Archives and large binaries
+**/*.zip
+**/*.tar.gz
+**/*.tar
+**/*.tgz
+*.pack
+*.deb
+*.dylib
+
+# Deployment / misc
+.vercel
+.chainlit
+chainlit.md
+.ipynb_checkpoints/
+.ac
+android-sdk/
