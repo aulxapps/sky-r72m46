@@ -156,9 +156,9 @@ export function AboutPage() {
         <h2 className="sv-h2 mt">How to fly</h2>
         <p>Press ENGINE, then TAKEOFF. Push the stick up to climb, steer left/right, fly through the gold rings, lower GEAR and FLAPS, line up with runway 34 and land. Press BRAKE to stop. Swipe the screen to look around, pinch to zoom, double-tap to reset view. Keyboard: arrows/WASD, E engine, T takeoff, G gear, F flaps, B brake, R wipers, C camera, P pause.</p>
         <h2 className="sv-h2 mt" id="privacy">Privacy policy</h2>
-        <p data-testid="privacy-policy">SKYVERSE does not require an account and does not collect, sell or share personal data. Your settings, scores and flight history are stored only on your device (local storage) and can be erased in My Scores → Reset progress. No ads, no tracking, no in-app purchases.</p>
+        <p data-testid="privacy-policy">SKYVERSE does not require an account and does not sell your personal data. Your settings, scores and flight history are stored only on this device and can be erased in My Scores → Reset progress. The free iOS app may show one full-screen ad after a flight (not at launch and not during a flight). On iOS, you may be asked for tracking permission and advertising consent so that ads can be personalised; you can decline. If you decline, an ad may still appear, but it will not use the Advertising Identifier to personalise it. Support: deepaul781@gmail.com.</p>
         <h2 className="sv-h2 mt">Support</h2>
-        <p data-testid="support-contact">Questions or feedback: <a href="mailto:support@skyverse.app">support@skyverse.app</a> (replace with your own support address before publishing).</p>
+        <p data-testid="support-contact">Questions or feedback: <a href="mailto:deepaul781@gmail.com">deepaul781@gmail.com</a>. Privacy and terms pages will be published before the App Store release.</p>
         <p className="sv-note">Version 1.0.0</p>
       </div>
     </Screen>

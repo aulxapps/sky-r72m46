@@ -1,11 +1,14 @@
+import { useEffect } from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
+import { initAds } from "./native/ads";
 import HomePage from "./pages/Home";
 import PlayPage from "./pages/Play";
 import { AircraftPage, LocationPage, ScoresPage, ChallengesPage, SettingsPage, AboutPage } from "./pages/Menus";
 
 export default function App() {
+  useEffect(() => { void initAds(); }, []);
   return (
     <BrowserRouter>
       <Routes>

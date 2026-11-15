@@ -9,6 +9,9 @@ import { useStore, addFlight, updateSettings } from '../game/storage';
 import { CAMERAS, CAM_LABEL, CamMode, Look } from '../game/scene/GameScene';
 import { Joystick, SpeedSlider, useKeyboard } from '../game/ui/Controls';
 import { Results } from '../game/ui/Results';
+import { hapticForEvent } from '../native/haptics';
+import { maybeShowFlightInterstitial } from '../native/ads';
+import { enterFlightImmersive, exitFlightImmersive } from '../native/immersive';
 
 const GameScene = lazy(() => import('../game/scene/GameScene'));
 
@@ -19,7 +22,7 @@ function useSnapshot(sim: Sim) {
 }
 
 function HudBtn({ id, icon, label, on, onClick, disabled }: { id: string; icon: React.ReactNode; label: string; on?: boolean; onClick: () => void; disabled?: boolean }) {
-  return <button data-testid={id} className={`sv-hud-btn ${on ? 'on' : ''}`} disabled={disabled} onClick={() => { audio.sfx('click'); onClick(); }}>{icon}<span>{label}</span></button>;
+  return <button data-testid={id} className={`sv-hud-btn ${on ? 'on' : ''}`} disabled={disabled} onClick={() => { audio.sfx('click'); hapticForEvent('click'); onClick(); }}>{icon}<span>{label}</span></button>;
 }
 
 function TopBar({ sim, metric }: { sim: Sim; metric: boolean }) {
@@ -83,8 +86,15 @@ export default function PlayPage() {
   useEffect(() => { (window as any).__sim = sim; }, [sim]);
 
   useEffect(() => { audio.unlock(); audio.setVolume(settings.volume, settings.sound); audio.startLoops(); }, [settings.volume, settings.sound]);
+  useEffect(() => { void enterFlightImmersive(); return () => { void exitFlightImmersive(); }; }, []);
+  useEffect(() => {
+    if (!report) return;
+    const t = setTimeout(() => { void maybeShowFlightInterstitial(); }, 900);
+    return () => clearTimeout(t);
+  }, [report]);
   useEffect(() => sim.on(e => {
     audio.sfx(e);
+    hapticForEvent(e);
     const msg: Record<string, string> = { liftoff: 'Liftoff!', ring: `Checkpoint ${sim.ring}/${RINGS.length}!`, touchdown: `Touchdown ${Math.round(sim.t.tdFpm || 0)} fpm`, engineStart: 'Engine starting', gear: sim.gearDown ? 'Gear down' : 'Gear up', flaps: `Flaps ${['UP', '1', 'FULL'][sim.flaps]}` };
     if (msg[e]) { setToast(msg[e]); setTimeout(() => setToast(''), 1800); }
     if (e === 'complete' || e === 'crash') setTimeout(() => finish(), e === 'crash' ? 1200 : 400);
