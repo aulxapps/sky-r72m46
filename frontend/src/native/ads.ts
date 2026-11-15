@@ -18,12 +18,12 @@ export const PROD_INTERSTITIAL_ID = 'ca-app-pub-7744663417583190/1836054672';
 /** Skyverse production iOS app ID. */
 export const PROD_APP_ID = 'ca-app-pub-7744663417583190~8312853178';
 
-export function useProductionAds(): boolean {
+export function productionAdsEnabled(): boolean {
   return process.env.REACT_APP_ADMOB_USE_PROD === 'true';
 }
 
 export function interstitialAdUnitId(): string {
-  return useProductionAds() ? PROD_INTERSTITIAL_ID : TEST_INTERSTITIAL_ID;
+  return productionAdsEnabled() ? PROD_INTERSTITIAL_ID : TEST_INTERSTITIAL_ID;
 }
 
 let consentReady = false;
@@ -70,7 +70,7 @@ async function prepareInterstitial(): Promise<void> {
   preparing = (async () => {
     const options: AdOptions = {
       adId: interstitialAdUnitId(),
-      isTesting: !useProductionAds(),
+      isTesting: !productionAdsEnabled(),
     };
     await AdMob.prepareInterstitial(options);
     prepared = true;
