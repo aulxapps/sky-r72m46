@@ -2,15 +2,23 @@
 
 Bundle ID: `com.skyverse.app`  
 Display name: Skyverse  
-This folder was generated with Capacitor 8 on Linux. It cannot be compiled or signed here — open `App/App.xcodeproj` in Xcode on a Mac.
+Version: 1.0.0 (build 1)  
+Team: J9D6X4NNFA
 
-## Before a store or TestFlight build
+This folder was generated with Capacitor 8. Compile, sign and upload from Xcode on a Mac, or use the `iOS build to TestFlight` GitHub Actions workflow (workflow_dispatch only — do not start it until the App Store Connect app record exists).
 
-1. From `frontend/`: `yarn build && npx cap sync ios`
-2. Replace the AdMob **test** application ID in `App/App/Info.plist` (`ca-app-pub-3940256099942544~1458002511`) with the real Skyverse iOS app ID, and replace the test interstitial unit in `src/native/ads.ts`.
-3. Add Google’s full SKAdNetwork list to `Info.plist`.
-4. Add app icons and a custom splash (`@capacitor/assets` or in Assets.xcassets).
-5. In Xcode, choose the PRABHDEEP AULAKH team, set signing, and test on a real iPhone.
-6. Do not start a GitHub Actions / EAS / TestFlight upload without a separate approval.
+## Ads
 
-ATT usage string and UMP consent are already wired. The interstitial is requested at most once per session, 900 ms after the results card, never at launch.
+- Debug / local (`yarn build` without flags, Xcode Debug): Google test app ID and test interstitial.
+- Release / TestFlight (workflow sets `REACT_APP_ADMOB_USE_PROD=true`, Xcode Release uses `release.xcconfig`): production app ID `ca-app-pub-7744663417583190~8312853178` and interstitial `ca-app-pub-7744663417583190/1836054672`.
+
+Never click live ads on a developer device. Local work stays on test IDs.
+
+## Local release build
+
+```bash
+cd frontend
+REACT_APP_ADMOB_USE_PROD=true yarn build
+npx cap sync ios
+# then archive in Xcode, or: cd ios && ASC_AUTH_KEY_PATH=... fastlane testflight_internal
+```

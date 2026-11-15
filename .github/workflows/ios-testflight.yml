@@ -1,0 +1,92 @@
+# One TestFlight build for Skyverse (internal testing only).
+# Starts only when dispatched by hand. Do not add a push trigger — macOS
+# minutes are expensive ($0.062/min). Never submits for App Review.
+#
+# Secrets (names only; values never printed):
+#   EXPO_ASC_KEY_ID, EXPO_ASC_ISSUER_ID, EXPO_ASC_API_KEY, EXPO_APPLE_TEAM_ID
+# These are the same App Store Connect API key names used on the box for
+# CarVee and Remry (EXPO_ASC_API_KEY is the .p8 contents; the box stores it
+# as a file at EXPO_ASC_API_KEY_PATH).
+name: iOS build to TestFlight
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      EXPO_ASC_KEY_ID: ${{ secrets.EXPO_ASC_KEY_ID }}
+      EXPO_ASC_ISSUER_ID: ${{ secrets.EXPO_ASC_ISSUER_ID }}
+      EXPO_ASC_API_KEY: ${{ secrets.EXPO_ASC_API_KEY }}
+      EXPO_APPLE_TEAM_ID: ${{ secrets.EXPO_APPLE_TEAM_ID }}
+      CI: "1"
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+
+      - name: Check Xcode
+        run: |
+          xcodebuild -version
+          sudo xcode-select -s /Applications/Xcode_26.6.app || sudo xcode-select -s /Applications/Xcode.app || true
+          xcodebuild -version
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Production web bundle (live AdMob IDs)
+        env:
+          CI: "false"
+          GENERATE_SOURCEMAP: "false"
+          REACT_APP_ADMOB_USE_PROD: "true"
+        run: yarn build
+
+      - name: Capacitor sync
+        run: npx cap sync ios
+
+      - name: Install Fastlane
+        run: brew install fastlane || gem install fastlane
+
+      - name: Write App Store Connect API key (never printed)
+        run: |
+          set -euo pipefail
+          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          umask 077
+          printf '%s' "$EXPO_ASC_API_KEY" > "$KEY_PATH"
+          echo "ASC_AUTH_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+
+      - name: Build and upload to TestFlight
+        working-directory: frontend/ios
+        env:
+          IPA_OUTPUT_DIR: ${{ runner.temp }}
+          IPA_OUTPUT_NAME: Skyverse
+        run: fastlane testflight_internal
+
+      - name: Keep the IPA for one day (private to this repo)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skyverse-ipa
+          path: ${{ runner.temp }}/Skyverse.ipa
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Remove the API key file
+        if: always()
+        run: rm -f "$ASC_AUTH_KEY_PATH"

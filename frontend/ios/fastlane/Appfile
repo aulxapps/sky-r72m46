@@ -1,0 +1,3 @@
+app_identifier("com.skyverse.app")
+apple_id(ENV["FASTLANE_USER"]) # optional; API key is used instead
+team_id(ENV["EXPO_APPLE_TEAM_ID"] || "J9D6X4NNFA")

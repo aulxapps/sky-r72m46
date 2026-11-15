@@ -1,6 +1,7 @@
 // One AdMob interstitial per session, at a natural break after a flight ends.
-// Never shown at launch or during flight. Uses Google's test interstitial ID
-// until a production Skyverse unit is approved. No-ops on web.
+// Never shown at launch or during flight. Debug/dev builds use Google's test
+// units so we never click our own live ads. The TestFlight / App Store bundle
+// is built with REACT_APP_ADMOB_USE_PROD=true.
 import { Capacitor } from '@capacitor/core';
 import {
   AdMob,
@@ -8,8 +9,22 @@ import {
   AdOptions,
 } from '@capacitor-community/admob';
 
-/** Google's official iOS interstitial test unit. Do not use in a store build. */
+/** Google's official iOS interstitial test unit. */
 export const TEST_INTERSTITIAL_ID = 'ca-app-pub-3940256099942544/4411468910';
+/** Google's official iOS test app ID (Info.plist debug). */
+export const TEST_APP_ID = 'ca-app-pub-3940256099942544~1458002511';
+/** Skyverse production interstitial (publisher pub-7744663417583190). */
+export const PROD_INTERSTITIAL_ID = 'ca-app-pub-7744663417583190/1836054672';
+/** Skyverse production iOS app ID. */
+export const PROD_APP_ID = 'ca-app-pub-7744663417583190~8312853178';
+
+export function useProductionAds(): boolean {
+  return process.env.REACT_APP_ADMOB_USE_PROD === 'true';
+}
+
+export function interstitialAdUnitId(): string {
+  return useProductionAds() ? PROD_INTERSTITIAL_ID : TEST_INTERSTITIAL_ID;
+}
 
 let consentReady = false;
 let initialized = false;
@@ -31,7 +46,6 @@ export async function initAds(): Promise<void> {
     ) {
       info = await AdMob.showConsentForm();
     }
-    // If UMP IDFA messages are not configured yet, request ATT ourselves.
     try {
       const tracking = await AdMob.trackingAuthorizationStatus();
       if (tracking.status === 'notDetermined') {
@@ -55,8 +69,8 @@ async function prepareInterstitial(): Promise<void> {
   if (!initialized || prepared || preparing) return;
   preparing = (async () => {
     const options: AdOptions = {
-      adId: TEST_INTERSTITIAL_ID,
-      isTesting: true,
+      adId: interstitialAdUnitId(),
+      isTesting: !useProductionAds(),
     };
     await AdMob.prepareInterstitial(options);
     prepared = true;
@@ -83,7 +97,7 @@ export async function maybeShowFlightInterstitial(): Promise<void> {
   try {
     await AdMob.showInterstitial();
   } catch (err) {
-    sessionShown = true; // still count the attempt so we never loop on errors
+    sessionShown = true;
     console.warn('[skyverse ads] show failed', err);
   }
 }

@@ -1,0 +1,49 @@
+# Skyverse TestFlight upload. Signing uses the App Store Connect API key
+# (EXPO_ASC_KEY_ID, EXPO_ASC_ISSUER_ID, EXPO_ASC_API_KEY, EXPO_APPLE_TEAM_ID).
+# Never prints secret values. Does not submit for App Review.
+
+default_platform(:ios)
+
+platform :ios do
+  desc "Build the Release IPA with automatic signing and upload to TestFlight"
+  lane :testflight_internal do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("EXPO_ASC_KEY_ID"),
+      issuer_id: ENV.fetch("EXPO_ASC_ISSUER_ID"),
+      key_content: ENV.fetch("EXPO_ASC_API_KEY"),
+      is_key_content_base64: false,
+      duration: 1100,
+      in_house: false
+    )
+
+    team_id = ENV.fetch("EXPO_APPLE_TEAM_ID")
+    output_dir = ENV["IPA_OUTPUT_DIR"] || File.expand_path("..")
+    output_name = ENV["IPA_OUTPUT_NAME"] || "Skyverse"
+
+    build_app(
+      project: File.expand_path("../App/App.xcodeproj", __dir__),
+      scheme: "App",
+      configuration: "Release",
+      clean: true,
+      export_method: "app-store",
+      output_directory: output_dir,
+      output_name: output_name,
+      xcargs: "DEVELOPMENT_TEAM=#{team_id} -allowProvisioningUpdates -authenticationKeyID #{ENV.fetch("EXPO_ASC_KEY_ID")} -authenticationKeyIssuerID #{ENV.fetch("EXPO_ASC_ISSUER_ID")} -authenticationKeyPath #{ENV.fetch("ASC_AUTH_KEY_PATH")}",
+      export_options: {
+        method: "app-store",
+        signingStyle: "automatic",
+        teamID: team_id,
+        signingCertificate: "Apple Distribution"
+      }
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: File.join(output_dir, "#{output_name}.ipa"),
+      skip_waiting_for_build_processing: true,
+      skip_submission: true,
+      notify_external_testers: false,
+      changelog: "First TestFlight build of Skyverse 1.0.0 (build 1). Internal testing only."
+    )
+  end
+end
