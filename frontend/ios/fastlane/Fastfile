@@ -4,6 +4,7 @@
 # Does not submit for App Review.
 
 opt_out_usage
+require 'shellwords'
 default_platform(:ios)
 
 platform :ios do
@@ -25,21 +26,28 @@ platform :ios do
     output_name = ENV["IPA_OUTPUT_NAME"] || "Skyverse"
     project = File.expand_path("../App/App.xcodeproj", __dir__)
     profile_name = "Skyverse App Store"
-    temp_dir = ENV["RUNNER_TEMP"] || Dir.tmpdir
+    temp_dir = File.expand_path(ENV["RUNNER_TEMP"] || Dir.tmpdir)
+    keychain_name = ENV.fetch("MATCH_KEYCHAIN_NAME")
 
     import_certificate(
       certificate_path: ENV.fetch("IOS_DIST_CERT_PATH"),
       certificate_password: ENV.fetch("IOS_DIST_CERT_PASSWORD"),
-      keychain_name: ENV.fetch("MATCH_KEYCHAIN_NAME"),
+      keychain_name: keychain_name,
       keychain_password: ENV.fetch("MATCH_KEYCHAIN_PASSWORD")
     )
+
+    identities = sh("security find-identity -v -p codesigning #{keychain_name.shellescape}", log: true)
+    unless identities.include?("iPhone Distribution") || identities.include?("Apple Distribution")
+      UI.user_error!("Distribution certificate was not imported into the CI keychain")
+    end
 
     get_provisioning_profile(
       api_key: api_key,
       app_identifier: "com.skyverse.app",
       team_id: team_id,
       provisioning_name: profile_name,
-      filename: File.join(temp_dir, "Skyverse_AppStore.mobileprovision"),
+      output_path: temp_dir,
+      filename: "Skyverse_AppStore.mobileprovision",
       skip_certificate_verification: true,
       readonly: true
     )
