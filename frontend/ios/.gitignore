@@ -17,3 +17,12 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots
 fastlane/test_output
+
+# Signing material must never be committed
+*.p12
+*.cer
+*.key
+*.csr
+*.mobileprovision
+*.p8
+*.pem

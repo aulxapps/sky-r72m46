@@ -4,9 +4,11 @@
 #
 # Secrets (names only; values never printed):
 #   EXPO_ASC_KEY_ID, EXPO_ASC_ISSUER_ID, EXPO_ASC_API_KEY, EXPO_APPLE_TEAM_ID
-# These are the same App Store Connect API key names used on the box for
-# CarVee and Remry (EXPO_ASC_API_KEY is the .p8 contents; the box stores it
-# as a file at EXPO_ASC_API_KEY_PATH).
+#   IOS_DIST_CERT_P12 (base64 PKCS#12), IOS_DIST_CERT_PASSWORD
+# ASC key names match the box credentials used for CarVee and Remry
+# (EXPO_ASC_API_KEY is the .p8 contents; the box stores it as a file at
+# EXPO_ASC_API_KEY_PATH). The distribution certificate is Skyverse-only and
+# does not replace the existing CarVee/Remry Expo certificates.
 name: iOS build to TestFlight
 
 on:
@@ -28,6 +30,8 @@ jobs:
       EXPO_ASC_ISSUER_ID: ${{ secrets.EXPO_ASC_ISSUER_ID }}
       EXPO_ASC_API_KEY: ${{ secrets.EXPO_ASC_API_KEY }}
       EXPO_APPLE_TEAM_ID: ${{ secrets.EXPO_APPLE_TEAM_ID }}
+      IOS_DIST_CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
+      IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
       CI: "1"
     defaults:
       run:
@@ -63,13 +67,16 @@ jobs:
       - name: Install Fastlane
         run: brew install fastlane || gem install fastlane
 
-      - name: Write App Store Connect API key (never printed)
+      - name: Write signing files (never printed)
         run: |
           set -euo pipefail
-          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
           umask 077
+          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
           printf '%s' "$EXPO_ASC_API_KEY" > "$KEY_PATH"
           echo "ASC_AUTH_KEY_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+          P12_PATH="$RUNNER_TEMP/dist.p12"
+          printf '%s' "$IOS_DIST_CERT_P12" | base64 --decode > "$P12_PATH"
+          echo "IOS_DIST_CERT_PATH=$P12_PATH" >> "$GITHUB_ENV"
 
       - name: Build and upload to TestFlight
         working-directory: frontend/ios
@@ -87,6 +94,6 @@ jobs:
           retention-days: 1
           if-no-files-found: ignore
 
-      - name: Remove the API key file
+      - name: Remove signing files
         if: always()
-        run: rm -f "$ASC_AUTH_KEY_PATH"
+        run: rm -f "$ASC_AUTH_KEY_PATH" "$IOS_DIST_CERT_PATH"
