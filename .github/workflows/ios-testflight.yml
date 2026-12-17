@@ -85,8 +85,8 @@ jobs:
           IPA_OUTPUT_NAME: Skyverse
         run: fastlane testflight_internal
 
-      - name: Keep the IPA for one day (private to this repo)
-        if: always()
+      - name: Keep the IPA only on a private repository
+        if: ${{ always() && github.event.repository.private == true }}
         uses: actions/upload-artifact@v4
         with:
           name: skyverse-ipa
